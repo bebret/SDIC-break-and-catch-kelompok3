@@ -62,3 +62,30 @@ test('POST /posts without a title is rejected', async () => {
 test('the app refuses to start without a token', () => {
   assert.throws(() => createApp({ adminToken: '' }), /ADMIN_TOKEN/);
 });
+
+test('POST /posts with non-JSON body is rejected', async () => {
+  const res = await fetch(`${baseUrl}/posts`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${TOKEN}`,
+    },
+    body: 'not valid json',
+  });
+  assert.equal(res.status, 400);
+  assert.deepEqual(await res.json(), { error: 'invalid JSON body' });
+});
+
+test('POST /posts with body larger than 100 KB is rejected', async () => {
+  const res = await createPost(
+    { title: 'Oversize', content: 'a'.repeat(101 * 1024) },
+    `Bearer ${TOKEN}`,
+  );
+  assert.equal(res.status, 400);
+});
+
+test('GET unknown route returns 404 not found', async () => {
+  const res = await fetch(`${baseUrl}/route-tidak-ada`);
+  assert.equal(res.status, 404);
+  assert.deepEqual(await res.json(), { error: 'not found' });
+});
