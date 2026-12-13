@@ -81,13 +81,37 @@ push, attest or deploy. That is why the integration test makes its own throwaway
 
 Needs Node.js 20 or newer, Docker and a bash shell (on Windows use Git Bash or WSL).
 
+### Set `ADMIN_TOKEN` first
+
+The `POST /posts` endpoint needs an admin token, and so does the integration test.
+Before you run `npm start` or start the container, set `ADMIN_TOKEN` in your shell
+to any value you like for local development:
+
+```bash
+export ADMIN_TOKEN=local-dev-only
+```
+
+Use the same value when you start the container and when you call the integration
+test, so they agree. The commands below already read it from `$ADMIN_TOKEN`.
+
+> **Keep the real token out of the repo.** This repository never stores a real
+> token value. Do not write a real `ADMIN_TOKEN` into the code, this README, an
+> issue or the chat. The production value lives only as the GitHub Secret named
+> `ADMIN_TOKEN` (see Setup step 2). If a token value ever lands in a commit, even
+> one that is later deleted, treat it as leaked and **rotate it** (generate a new
+> value and replace the secret); the `secret-scan` job inspects every commit on a
+> pull request, so a deleted token is still caught.
+>
+> You can copy `.env.example` to `.env` and fill in your local value there instead
+> of exporting it by hand. `.env` is git-ignored, so it never gets committed.
+
 ```bash
 npm test                                         # unit tests
 git add -A && bash security/scan-secrets.sh      # the scanner reads files git tracks
 docker build -t blog-api:local .
 bash security/check-image.sh blog-api:local Dockerfile
-docker run -d --name blog-api -p 3000:3000 -e ADMIN_TOKEN=local-dev-only blog-api:local
-bash scripts/integration-test.sh http://localhost:3000 local-dev-only
+docker run -d --name blog-api -p 3000:3000 -e ADMIN_TOKEN="$ADMIN_TOKEN" blog-api:local
+bash scripts/integration-test.sh http://localhost:3000 "$ADMIN_TOKEN"
 docker rm -f blog-api
 ```
 
