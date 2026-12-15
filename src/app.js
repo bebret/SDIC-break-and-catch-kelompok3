@@ -61,9 +61,6 @@ function createApp({ adminToken }) {
     }
 
     if (req.method === 'POST' && pathname === '/posts') {
-      if (!isAuthorized(req, adminToken)) {
-        return send(res, 401, { error: 'unauthorized' });
-      }
       let body;
       try {
         body = await readJson(req);
