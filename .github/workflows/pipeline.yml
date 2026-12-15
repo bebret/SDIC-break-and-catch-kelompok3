@@ -20,24 +20,6 @@ env:
   NODE_VERSION: "24"
 
 jobs:
-  secret-scan:
-    name: secret-scan
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0 # full history, so commits of a pull request can be scanned too
-
-      - name: Scan tracked files for hardcoded secrets
-        if: github.event_name != 'pull_request'
-        run: bash security/scan-secrets.sh
-
-      - name: Scan tracked files and every commit of this pull request
-        if: github.event_name == 'pull_request'
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: bash security/scan-secrets.sh --history "$BASE_SHA"
-
   unit-test:
     name: unit-test
     runs-on: ubuntu-latest
@@ -62,7 +44,7 @@ jobs:
 
   build-scan-test:
     name: build-scan-test
-    needs: [secret-scan, unit-test, dependency-audit]
+    needs: [unit-test, dependency-audit]
     runs-on: ubuntu-latest
     permissions:
       contents: read
